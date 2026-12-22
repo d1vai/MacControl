@@ -18,7 +18,12 @@ final class PolicyTests: XCTestCase {
         for label in ["Delete…", "Send Message", "清空废纸篓", "确认支付", "Transfer funds", "下单"] {
             XCTAssertTrue(BackgroundPolicy.sensitive(label))
         }
-        XCTAssertFalse(BackgroundPolicy.sensitive("Sender"))
+        for label in ["Place Order", "Order Now", "Post", "Post Comment", "Remove from list"] {
+            XCTAssertTrue(BackgroundPolicy.sensitive(label), label)
+        }
+        for label in ["Sender", "Sort Order", "Order by date", "Post Office", "Compose", "Save"] {
+            XCTAssertFalse(BackgroundPolicy.sensitive(label), label)
+        }
         func check(_ label: String) throws { try BackgroundPolicy.requireApproval(label, pid: 42, context: "target") }
         do { try check("Send"); XCTFail() }
         catch let request as ConfirmationRequired {
@@ -28,6 +33,14 @@ final class PolicyTests: XCTestCase {
             }
         }
         XCTAssertThrowsError(try check("Send"))
+    }
+
+    func testWaitsForAPauseOnlyAsLongAsAllowed() async {
+        XCTAssertGreaterThanOrEqual(BackgroundPolicy.idle(), 0)
+        let start = ContinuousClock.now
+        do { try await BackgroundPolicy.waitForPause(.milliseconds(300), refusal: "busy") }
+        catch { XCTAssertEqual(error as? ComputerUseError, .refused("busy")) }
+        XCTAssertLessThan(ContinuousClock.now - start, .seconds(2))
     }
 
     func testSessionScopes() async {
