@@ -4,12 +4,12 @@ A dependency-free Swift package for macOS 14+. The iOS target is intentionally e
 
 ## Installation
 
-In Xcode, choose **File → Add Package Dependencies** and enter `https://github.com/d1vai/MacControl.git`. Select the `main` branch and link the `MacControl` library. Private repository access requires a GitHub account with read permission.
+In Xcode, choose **File → Add Package Dependencies** and enter `https://github.com/d1vai/MacControl.git`. Choose **Up to Next Minor Version** from `0.1.0` and link the `MacControl` library.
 
 For a Swift package, add this dependency in `Package.swift` and use `.product(name: "MacControl", package: "MacControl")` in the consuming target.
 
 ```swift
-.package(url: "https://github.com/d1vai/MacControl.git", branch: "main")
+.package(url: "https://github.com/d1vai/MacControl.git", .upToNextMinor(from: "0.1.0"))
 ```
 
 ## Usage
